@@ -6,7 +6,7 @@
   // with CHANGELOG below, in Settings → Hakkında. Add a new entry here
   // (newest first) every time APP_VERSION changes — this is the single
   // source both the badge and the About screen's changelog read from.
-  var APP_VERSION = "0.14.23";
+  var APP_VERSION = "0.15.0";
   // Local data-format version — bumped whenever the *shape* of what's
   // stored in localStorage changes in a way a future migration might need
   // to know about (change list §18). Reads are always safe-fallback
@@ -14,6 +14,11 @@
   // looking only — nothing here performs a destructive migration.
   var DATA_SCHEMA_VERSION = 1;
   var CHANGELOG = [
+    {
+      version: "0.15.0", notes: [
+        "Arayüz yeniden tasarlandı: yumuşak köşeli kart yüzeyler, ekranın altında yüzen yeni gezinme çubuğu (aktif sekme vurgulu), daha büyük karşılama başlığı, hap biçimli filtreler ve kısayollar, daha rahat dokunma alanları ve okuma ekranında daha geniş satır aralığıyla büyütülmüş makale metni. Açık ve koyu tema aynı yeni tasarımı kullanıyor. İsim ve arama kutuları artık düzgün biçimlendirilmiş (daha önce tarayıcının ham kutusu görünüyordu). Sürüm rozeti artık makale metninin üstüne binmiyor; sürüm numarası Ayarlar → Hakkında'da. Düzeltmeler: günlük seri ve günlük hedef artık gün değişimini gece yarısı (yerel saat) yapıyor — daha önce UTC'ye göre 03:00'te değişiyordu; dış haber kaynaklarından gelen görsel adresleri ve metinler artık güvenli biçimde işleniyor."
+      ]
+    },
     {
       version: "0.14.23", notes: [
         "Bildirim izni artık uygulama ilk açıldığında doğrudan soruluyor (daha önce sadece hatırlatıcıyı açarsanız sorulurdu) — böylece yeni içerik bildirimleri baştan çalışabiliyor. Telefon bildirimleri artık son güncellemenin sürüm numarasını ve kısaca neler eklendiğini gösteriyor."
@@ -333,7 +338,18 @@
   // fields on existing records (exampleSentence, shadowingCompleted, etc.)
   // are always read with a safe fallback rather than assumed present, so
   // data saved by earlier app versions keeps working untouched.
-  function todayStr() { return new Date().toISOString().slice(0, 10); }
+  // Day key in the device's LOCAL time zone (YYYY-MM-DD). This used to be
+  // new Date().toISOString() (UTC), which made the streak/daily-goal day
+  // roll over at 03:00 in Turkey (UTC+3) instead of local midnight.
+  // offsetDays moves by calendar days (setDate), so DST changes can't skip
+  // or repeat a day the way "+ n * 86400000 ms" can.
+  function dayStr(offsetDays) {
+    var d = new Date();
+    if (offsetDays) d.setDate(d.getDate() + offsetDays);
+    var m = d.getMonth() + 1, day = d.getDate();
+    return d.getFullYear() + "-" + (m < 10 ? "0" : "") + m + "-" + (day < 10 ? "0" : "") + day;
+  }
+  function todayStr() { return dayStr(0); }
 
   function articleSnapshot(a) {
     return {
@@ -416,8 +432,8 @@
     if (!Array.isArray(s.milestonesAwarded)) s.milestonesAwarded = [];
     var today = todayStr();
     if (s.lastActiveDate === today) return s; // already counted today
-    var yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
-    var twoDaysAgo = new Date(Date.now() - 2 * 86400000).toISOString().slice(0, 10);
+    var yesterday = dayStr(-1);
+    var twoDaysAgo = dayStr(-2);
     if (s.lastActiveDate === yesterday) {
       s.count += 1;
     } else if (s.lastActiveDate === twoDaysAgo && s.freezeTokens > 0) {
@@ -613,7 +629,7 @@
     entry.easeFactor = ease;
     entry.repetitions = reps;
     entry.interval = interval;
-    entry.reviewDate = new Date(Date.now() + interval * 86400000).toISOString().slice(0, 10);
+    entry.reviewDate = dayStr(interval);
     Store.set(K.vocab, map);
     Store.set(K.wordsReviewed, (Store.get(K.wordsReviewed, 0) || 0) + 1); // Progress §11
   }
@@ -1019,7 +1035,16 @@
   }
 
   function escapeHtml(str) {
-    return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  // Feed-supplied image URLs go into src="..." attributes. Only plain
+  // http(s) URLs are allowed (no javascript:/data: schemes) and the value
+  // is attribute-escaped, so a malicious/compromised feed can't break out
+  // of the attribute and inject markup or event handlers.
+  function safeImgUrl(u) {
+    u = String(u || "").trim();
+    return /^https?:\/\//i.test(u) ? escapeHtml(u) : "";
   }
 
   function extractBodyParagraphs(contentHtml) {
@@ -1310,11 +1335,12 @@
   function articleRowHtml(a, compact) {
     var doneAll = isArticleCompleted(a.id);
     var saved = isSaved(a.id);
-    var thumbHtml = a.image
-      ? '<img class="real-thumb grayscale" src="' + a.image + '" alt="">'
+    var imgSrc = safeImgUrl(a.image);
+    var thumbHtml = imgSrc
+      ? '<img class="real-thumb grayscale" src="' + imgSrc + '" alt="">'
       : "FOTO";
     return (
-      '<div class="thumb stripe-ph' + (a.image ? "" : " grayscale") + '">' + thumbHtml + "</div>" +
+      '<div class="thumb stripe-ph' + (imgSrc ? "" : " grayscale") + '">' + thumbHtml + "</div>" +
       '<div style="flex:1; min-width:0;">' +
         '<div class="meta-row">' +
           '<span class="tag tag-outline">' + escapeHtml(a.source) + "</span>" +
@@ -1731,7 +1757,8 @@
   function todayScienceCardHtml(a, isContinuing) {
     var t = (window.I18N && window.I18N.t) || function (k) { return k; };
     var saved = isSaved(a.id);
-    var thumb = a.image ? '<img class="real-thumb grayscale" src="' + a.image + '" alt="">' : "FOTO";
+    var tsImg = safeImgUrl(a.image);
+    var thumb = tsImg ? '<img class="real-thumb grayscale" src="' + tsImg + '" alt="">' : "FOTO";
     // Eyebrow shows the real topic (editorial reskin, 2026-08-19) instead
     // of a "recommended/continuing" status word — "continuing" is now
     // signaled purely visually via the .continuing left-border accent (see
@@ -1739,7 +1766,7 @@
     // category label, the way real editorial apps use it.
     var eyebrow = topicLabel(a.topic) + (isContinuing ? " · " + t("home.todaysScience.continuing") : "");
     return (
-      '<div class="ts-thumb stripe-ph' + (a.image ? "" : " grayscale") + '">' + thumb + "</div>" +
+      '<div class="ts-thumb stripe-ph' + (tsImg ? "" : " grayscale") + '">' + thumb + "</div>" +
       '<div class="ts-body">' +
         '<div class="ts-eyebrow">' + escapeHtml(eyebrow) + "</div>" +
         '<div class="ts-title">' + escapeHtml(a.title) + "</div>" +
@@ -2880,9 +2907,10 @@
     applyReadingWidth();
     state.sessionStartTime = Date.now();
     var hero = document.getElementById("detail-hero");
-    if (a.image) {
+    var heroSrc = safeImgUrl(a.image);
+    if (heroSrc) {
       hero.classList.remove("stripe-ph");
-      hero.innerHTML = '<img class="real-thumb grayscale" src="' + a.image + '" alt="">';
+      hero.innerHTML = '<img class="real-thumb grayscale" src="' + heroSrc + '" alt="">';
     } else {
       hero.classList.add("stripe-ph");
       hero.textContent = "FOTOĞRAF — GRAYSCALE";

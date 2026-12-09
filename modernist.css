@@ -74,6 +74,15 @@
   --radius-md: 12px;
   --radius-lg: 20px;
 
+  /* v0.15 redesign tokens: a lighter "card" surface that sits on the warm
+     paper background, hairline borders instead of heavy rules, one extra
+     radius step and a minimum comfortable tap-target size. */
+  --color-card: #fffdf8;
+  --color-line: color-mix(in srgb, #2b2620 12%, transparent);
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+  --tap: 44px;
+
   --shadow-sm: 0 1px 2px color-mix(in srgb, #2b2620 14%, transparent);
   --shadow-md: 0 3px 10px color-mix(in srgb, #2b2620 16%, transparent);
   --shadow-lg: 0 12px 32px color-mix(in srgb, #2b2620 22%, transparent);
@@ -145,7 +154,10 @@ figcaption {
 .btn:not([hidden]) { display: inline-flex; }
 .btn svg { display: block; }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-.btn-primary { background: var(--color-accent); color: var(--color-bg); }
+.btn { min-height: var(--tap); transition: background 0.15s, transform 0.1s, box-shadow 0.15s; }
+.btn:active { transform: scale(0.98); }
+.btn-primary { background: var(--color-accent); color: #fff; box-shadow: 0 2px 8px color-mix(in srgb, var(--color-accent) 35%, transparent); }
+.btn-primary.btn-block { justify-content: center; text-align: center; }
 .btn-primary:hover { background: var(--color-accent-600); }
 .btn-primary:active { background: var(--color-accent-700); }
 .btn-secondary { border-color: var(--color-divider); }
@@ -202,3 +214,29 @@ figcaption {
 }
 .dialog-body { font-size: 14px; opacity: 0.85; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-2); }
+
+/* — form fields (v0.15) — .field / .input were used all over index.html
+   (login name, search boxes, textareas, time picker) but never defined in
+   any stylesheet, so they rendered as raw, tiny browser-default inputs. */
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label {
+  font-family: var(--font-body); font-size: 12px; font-weight: 600;
+  letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.65;
+}
+.input {
+  width: 100%; min-height: var(--tap); padding: 10px 14px;
+  font-family: var(--font-body); font-size: 16px; line-height: 1.4; color: var(--color-text);
+  background: var(--color-card); border: 1px solid var(--color-line);
+  border-radius: var(--radius-md); -webkit-appearance: none; appearance: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.input::placeholder { color: var(--color-text); opacity: 0.4; }
+.input:focus, .input:focus-visible {
+  outline: none; border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 18%, transparent);
+}
+textarea.input { min-height: 96px; resize: vertical; line-height: 1.5; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}

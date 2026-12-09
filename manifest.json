@@ -1,12 +1,12 @@
 {
-  "contentVersion": 22,
+  "contentVersion": 23,
   "minAppVersionCode": 20,
-  "notes": "Sürüm bilgisi güncellendi. Yeni özellikler için en son APK sürümünü kurun.",
+  "notes": "v0.15.0: yeni arayüz tasarımı (kartlar, yüzen gezinme çubuğu, daha rahat okuma) + gün değişimi ve güvenlik düzeltmeleri.",
   "files": [
     {
       "path": "app.js",
-      "url": "https://raw.githubusercontent.com/FevziEL/buildo-content-updates/e3c2235054a942bb89665a03d405c70fdb725574/app.js",
-      "sha256": "3e7881126beb95968f5cb7310c01c5a715c535557793ab0ed72aa42aa2789afe"
+      "url": "https://raw.githubusercontent.com/FevziEL/buildo-content-updates/4103b946f6b2827d6c2d1e75ab928eaeb7ee646d/app.js",
+      "sha256": "969d351f16a5b4e910fed602ebe52de1a51f20172d23e94271e9bbf980447a31"
     },
     {
       "path": "dict_en_tr.js",
@@ -30,13 +30,13 @@
     },
     {
       "path": "index.html",
-      "url": "https://raw.githubusercontent.com/FevziEL/buildo-content-updates/5b7d5a9e281c37e7c6de0ce6f2ef9266c16eada4/index.html",
-      "sha256": "fd29f91c9812f3cdd0c1b7f9b6f5a05819dee6ebe455e2a76de70984ee3e0f86"
+      "url": "https://raw.githubusercontent.com/FevziEL/buildo-content-updates/4103b946f6b2827d6c2d1e75ab928eaeb7ee646d/index.html",
+      "sha256": "9d95a70fb812aa1e912daebdf20fb35bf155a85952104668af5300dda71a27bf"
     },
     {
       "path": "modernist.css",
-      "url": "https://raw.githubusercontent.com/FevziEL/buildo-content-updates/5b7d5a9e281c37e7c6de0ce6f2ef9266c16eada4/modernist.css",
-      "sha256": "8e403a88547a656d4045976e0625eebda7d732bf9eafe9f1b67f07ac98dd99d9"
+      "url": "https://raw.githubusercontent.com/FevziEL/buildo-content-updates/4103b946f6b2827d6c2d1e75ab928eaeb7ee646d/modernist.css",
+      "sha256": "1bd6db145d4798ca345360ff7f364f00e1df0a31cc577be226a7494b1a2722c0"
     },
     {
       "path": "external_sources.js",

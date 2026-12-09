@@ -6,7 +6,7 @@
   // with CHANGELOG below, in Settings → Hakkında. Add a new entry here
   // (newest first) every time APP_VERSION changes — this is the single
   // source both the badge and the About screen's changelog read from.
-  var APP_VERSION = "0.15.0";
+  var APP_VERSION = "0.15.1";
   // Local data-format version — bumped whenever the *shape* of what's
   // stored in localStorage changes in a way a future migration might need
   // to know about (change list §18). Reads are always safe-fallback
@@ -14,6 +14,13 @@
   // looking only — nothing here performs a destructive migration.
   var DATA_SCHEMA_VERSION = 1;
   var CHANGELOG = [
+    {
+      version: "0.15.1", notes: [
+        "Türkçe çeviri büyük ölçüde iyileştirildi: sözlüğe ~400 kelime ve kalıp eklendi (3.130 → 3.527), uygulamanın kendi \"Bizden Gelenler\" yazılarındaki kelimelerin çevrilebilme oranı %79'dan %99,9'a çıktı (toprak, mikroplastik, besin maddesi, alım, stoma, oksidatif stres, akademik bağlaçlar…). Yanlış anlamlar düzeltildi (\"fine\" artık sadece \"para cezası\" değil; \"significantly\" → \"önemli ölçüde\"). Kelime kökü bulucudaki hatalar giderildi (\"as\" artık \"bir\", \"bed\" artık \"olmak\" diye çevrilmiyor).",
+        "Kelime balonu yenilendi: dokunduğunuz kelime bir kalıbın parçasıysa (ör. \"such as\", \"in order to\") kalıbın anlamı da gösteriliyor; yeni \"Cümleyi çevir\" düğmesi; sözlükte olmayan kelimeler için internet varsa çevrimiçi yedek çeviri (internet yoksa uygulama eskisi gibi tamamen çevrimdışı çalışır).",
+        "Okunuş (telaffuz) yazımında düzensiz kelimeler düzeltildi (though → dou, island → aylınd, women → vimin …). Arayüzde İngilizce kalan metinler Türkçeleştirildi (Dış Kaynak Okuma, kelime tekrar kartı, okuma ekranı), alıştırma adları Türkçe oldu (Gölge Tekrar, Hatırlama, Anlama…)."
+      ]
+    },
     {
       version: "0.15.0", notes: [
         "Arayüz yeniden tasarlandı: yumuşak köşeli kart yüzeyler, ekranın altında yüzen yeni gezinme çubuğu (aktif sekme vurgulu), daha büyük karşılama başlığı, hap biçimli filtreler ve kısayollar, daha rahat dokunma alanları ve okuma ekranında daha geniş satır aralığıyla büyütülmüş makale metni. Açık ve koyu tema aynı yeni tasarımı kullanıyor. İsim ve arama kutuları artık düzgün biçimlendirilmiş (daha önce tarayıcının ham kutusu görünüyordu). Sürüm rozeti artık makale metninin üstüne binmiyor; sürüm numarası Ayarlar → Hakkında'da. Düzeltmeler: günlük seri ve günlük hedef artık gün değişimini gece yarısı (yerel saat) yapıyor — daha önce UTC'ye göre 03:00'te değişiyordu; dış haber kaynaklarından gelen görsel adresleri ve metinler artık güvenli biçimde işleniyor."
@@ -1433,6 +1440,10 @@
   };
   function mapExternalTopicToAppTopic(topic) { return ER_TOPIC_TO_APP_TOPIC[topic] || "bilim"; }
 
+  function erTopicLabel(topic) {
+    var k = "er.topic." + topic, v = window.I18N ? window.I18N.t(k) : k;
+    return v !== k ? v : (ER_TOPIC_LABELS[topic] || topic);
+  }
   var ER_TOPIC_LABELS = {
     science: "Science", biology: "Biology", plant_science: "Plant Science",
     environment: "Environmental Science", biotechnology: "Biotechnology", ecology: "Ecology",
@@ -1455,8 +1466,8 @@
 
   function erAccessBadge(a) {
     var MODES = window.ExternalReading.ACCESS_MODES;
-    if (a.accessMode === MODES.LINK_ONLY) return "Link only";
-    if (a.accessMode === MODES.LICENSE_CHECKED) return "Open access";
+    if (a.accessMode === MODES.LINK_ONLY) return escapeHtml(window.I18N.t("er.access.linkOnly"));
+    if (a.accessMode === MODES.LICENSE_CHECKED) return escapeHtml(window.I18N.t("er.access.open"));
     return "";
   }
   function erCardHtml(a) {
@@ -1468,7 +1479,7 @@
           (badge ? '<span class="er-link-badge">' + badge + '</span>' : '') +
         '</div>' +
         '<div class="er-card-title">' + escapeHtml(a.title) + '</div>' +
-        '<div class="er-card-sub">' + escapeHtml(ER_TOPIC_LABELS[a.topic] || a.topic) + ' · ' + a.readTime + (a.pubDate ? ' · ' + timeAgo(a.pubDate) : '') + '</div>' +
+        '<div class="er-card-sub">' + escapeHtml(erTopicLabel(a.topic)) + ' · ' + a.readTime + (a.pubDate ? ' · ' + timeAgo(a.pubDate) : '') + '</div>' +
         (a.summary ? '<div class="er-card-summary">' + escapeHtml(a.summary) + '</div>' : '') +
       '</div>'
     );
@@ -1516,17 +1527,17 @@
     document.getElementById("er-empty-state").hidden = true;
     if (!navigator.onLine) {
       statusRow.hidden = false;
-      statusRow.innerHTML = "You're offline.<br>External Reading needs a connection.";
+      statusRow.innerHTML = window.I18N.t("er.offline");
       listEl.innerHTML = "";
       return;
     }
     if (!window.ExternalReading) {
       statusRow.hidden = false;
-      statusRow.textContent = "External Reading module didn't load.";
+      statusRow.textContent = window.I18N.t("er.moduleMissing");
       return;
     }
     statusRow.hidden = false;
-    statusRow.textContent = "Fetching articles…";
+    statusRow.textContent = window.I18N.t("er.fetching");
     listEl.innerHTML = "";
     window.ExternalReading.fetchArticles({ topic: erState.topic, source: erState.source })
       .then(function (articles) {
@@ -1536,8 +1547,8 @@
       })
       .catch(function () {
         statusRow.hidden = false;
-        statusRow.innerHTML = "Couldn't fetch articles right now.<br>" +
-          '<span class="btn btn-secondary" id="btn-er-retry">Try again</span>';
+        statusRow.innerHTML = escapeHtml(window.I18N.t("er.fetchFailed")) + "<br>" +
+          '<span class="btn btn-secondary" id="btn-er-retry">' + escapeHtml(window.I18N.t("er.tryAgain")) + "</span>";
         var retry = document.getElementById("btn-er-retry");
         if (retry) retry.addEventListener("click", loadExternalReading);
       });
@@ -2017,10 +2028,10 @@
   function renderBuildCard() {
     var steps = SentenceBank.buildStepsFromDrill(state.drills[state.sentenceIdx]);
     var info = steps[state.step - 1];
-    document.getElementById("step-kicker").textContent = "ADIM " + state.step + " / 10";
+    document.getElementById("step-kicker").textContent = window.I18N.t("detail.step", { n: state.step });
     document.getElementById("step-sentence").innerHTML = stepHtml(info);
     var spokenWords = info.words.slice(0, info.count);
-    document.getElementById("step-phonetic").textContent = "🔊 Okunuşu: " + Phonetic.sentence(spokenWords);
+    document.getElementById("step-phonetic").textContent = window.I18N.t("detail.pronunciation") + Phonetic.sentence(spokenWords);
     document.getElementById("progress-fill").style.width = (state.step * 10) + "%";
     renderChips();
     // Only count practice the first time a step is actually reached
@@ -2033,7 +2044,7 @@
     var hint = document.getElementById("next-hint");
     if (state.step === 10) {
       if (state.sentenceIdx < 2) {
-        hint.innerHTML = 'Bu cümleyi tamamladın. <span class="btn-ghost" id="btn-next-sentence" style="cursor:pointer; text-decoration:underline;">Sonraki cümleye geç →</span>';
+        hint.innerHTML = escapeHtml(window.I18N.t("detail.sentenceDone")) + ' <span class="btn-ghost" id="btn-next-sentence" style="cursor:pointer; text-decoration:underline;">' + escapeHtml(window.I18N.t("detail.nextSentence")) + "</span>";
         document.getElementById("btn-next-sentence").addEventListener("click", function () {
           state.sentenceIdx += 1; state.step = 1;
           updateSegSwitch(); renderBuildCard();
@@ -2046,7 +2057,7 @@
           advanceFlow();
           return;
         }
-        hint.textContent = "Bu cümleyi tamamladın.";
+        hint.textContent = window.I18N.t("detail.sentenceDone");
       }
     } else {
       hint.textContent = "";
@@ -2736,8 +2747,8 @@
     renderBuildCard();
   });
 
-  document.getElementById("build-up-tip").textContent =
-    "Önce dinle, sonra devam etmeden önce cümleyi sesli tekrar et.";
+  document.getElementById("build-up-tip").setAttribute("data-i18n", "detail.buildup.tip");
+  document.getElementById("build-up-tip").textContent = window.I18N.t("detail.buildup.tip");
 
   // ════════════════════════════════════════════════════════════════════════
   // Listening — native Android TextToSpeech bridge (window.AndroidTTS) with
@@ -2756,7 +2767,7 @@
       return;
     }
     if (!browserTtsSupported) {
-      alert("Bu cihazda bir TTS motoru bulunamadı.");
+      alert(window.I18N.t("tts.missing"));
       return;
     }
     window.speechSynthesis.cancel();
@@ -2879,8 +2890,8 @@
   }
   function setArticleListenState(speaking) {
     btnListenArticle.innerHTML = speaking
-      ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="12" height="12"></rect></svg> Durdur'
-      : '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="7,5 20,12 7,19"></polygon></svg> Makaleyi Dinle';
+      ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="12" height="12"></rect></svg> <span data-i18n="detail.stop">' + escapeHtml(window.I18N.t("detail.stop")) + "</span>"
+      : '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="7,5 20,12 7,19"></polygon></svg> <span data-i18n="detail.listenArticle">' + escapeHtml(window.I18N.t("detail.listenArticle")) + "</span>";
   }
 
   // ════════════════════════════════════════════════════════════════════════
@@ -2913,7 +2924,7 @@
       hero.innerHTML = '<img class="real-thumb grayscale" src="' + heroSrc + '" alt="">';
     } else {
       hero.classList.add("stripe-ph");
-      hero.textContent = "FOTOĞRAF — GRAYSCALE";
+      hero.textContent = "";
     }
     updateSaveButton();
 
@@ -3028,7 +3039,7 @@
     if (navigator.share) {
       navigator.share({ title: a.title, text: a.title, url: a.link }).catch(function () {});
     } else {
-      alert("Paylaşılacak bağlantı:\n\n" + text);
+      alert(window.I18N.t("share.fallback") + "\n\n" + text);
     }
   });
 
@@ -3112,6 +3123,8 @@
   // is where the English definition and example sentence live.
   WordBubble.init({
     translate: function (word) { return OfflineTranslate.translate(word); },
+    phrase: function (words, idx) { return OfflineTranslate.phraseAround ? OfflineTranslate.phraseAround(words, idx) : null; },
+    translateOnline: translateOnline,
     isSaved: function (word) { return isWordSaved(word); },
     onListen: function (word) { speakQueue([word]); },
     onSave: function (word) {
@@ -3190,9 +3203,17 @@
     var body = document.getElementById("word-modal-tr-body");
     var t = OfflineTranslate.translate(word);
     body.hidden = false;
-    body.innerHTML = t
-      ? '<span class="tr-result">' + escapeHtml(t) + "</span>"
-      : '<span style="opacity:.6;font-style:italic;">Bu kelime offline sözlükte yok.</span>';
+    if (t) { body.innerHTML = '<span class="tr-result">' + escapeHtml(t) + "</span>"; return; }
+    var miss = function () {
+      body.innerHTML = '<span style="opacity:.6;font-style:italic;">' + escapeHtml(window.I18N.t("bubble.notFound")) + "</span>";
+    };
+    if (navigator.onLine === false) { miss(); return; }
+    body.innerHTML = '<span style="opacity:.6;font-style:italic;">' + escapeHtml(window.I18N.t("bubble.searching")) + "</span>";
+    translateOnline(word).then(function (res) {
+      if (!wordModalCurrent || wordModalCurrent.word !== word) return;
+      if (res) body.innerHTML = '<span class="tr-result">' + escapeHtml(res) + '</span> <span style="opacity:.5;font-size:11px;">' + escapeHtml(window.I18N.t("bubble.online")) + "</span>";
+      else miss();
+    });
   }
 
   function openWordModal(entry) {
@@ -3209,10 +3230,10 @@
     if (!wordModalCurrent) return;
     var saved = isWordSaved(wordModalCurrent.word);
     var btnSave = document.getElementById("btn-word-save");
-    btnSave.textContent = saved ? "★ Kaydedildi" : "☆ Kelimeyi Kaydet";
+    btnSave.textContent = saved ? window.I18N.t("word.saved") : window.I18N.t("word.save");
     var vocab = getVocabMap()[wordModalCurrent.word.toLowerCase()];
     var known = vocab && vocab.known;
-    document.getElementById("btn-word-known").textContent = known ? "✓ Biliyorum (işaretli)" : "✓ Biliyorum";
+    document.getElementById("btn-word-known").textContent = known ? window.I18N.t("word.knownMarked") : window.I18N.t("word.known");
     document.getElementById("btn-word-known").hidden = !saved;
   }
   document.getElementById("btn-word-close").addEventListener("click", function () {
@@ -3250,6 +3271,39 @@
   // states written for the old network version didn't need to change.
   function fetchTurkish(text) {
     return Promise.resolve(OfflineTranslate.translate(text));
+  }
+
+  // Online fallback (v0.15.1). The offline dictionary stays the first and
+  // primary source; this is only asked when a word isn't in it, or when the
+  // reader explicitly taps "Cümleyi çevir". Free MyMemory endpoint (no key,
+  // CORS-enabled). Only the selected word/sentence is sent, nothing else.
+  // Any failure (offline, timeout, quota warning) resolves to null, and the
+  // caller falls back to the offline result, so it can never block reading.
+  var ONLINE_TR_CACHE_KEY = "buildo_online_tr_cache";
+  var ONLINE_TR_CACHE_MAX = 300;
+  function translateOnline(text) {
+    var q = String(text || "").trim().slice(0, 450);
+    if (!q || (navigator && navigator.onLine === false) || typeof fetch !== "function") return Promise.resolve(null);
+    var cache = Store.get(ONLINE_TR_CACHE_KEY, {}) || {};
+    var ck = q.toLowerCase();
+    if (cache[ck]) return Promise.resolve(cache[ck]);
+    var ctrl = typeof AbortController === "function" ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 7000);
+    var url = "https://api.mymemory.translated.net/get?langpair=en%7Ctr&q=" + encodeURIComponent(q);
+    return fetch(url, ctrl ? { signal: ctrl.signal } : {}).then(function (r) {
+      return r.ok ? r.json() : null;
+    }).then(function (data) {
+      clearTimeout(timer);
+      var out = data && String(data.responseStatus) === "200" && data.responseData && data.responseData.translatedText;
+      out = out ? String(out).trim() : "";
+      if (!out || /MYMEMORY WARNING|QUERY LENGTH LIMIT|INVALID/i.test(out) || out.toLowerCase() === ck) return null;
+      var tmp = document.createElement("textarea"); tmp.innerHTML = out; out = tmp.value; // decode &#39; etc.
+      var keys = Object.keys(cache);
+      if (keys.length >= ONLINE_TR_CACHE_MAX) delete cache[keys[0]];
+      cache[ck] = out;
+      Store.set(ONLINE_TR_CACHE_KEY, cache);
+      return out;
+    }).catch(function () { clearTimeout(timer); return null; });
   }
 
   // ════════════════════════════════════════════════════════════════════════

@@ -1758,29 +1758,157 @@
     "statute of limitations":"zamanaşımı süresi"
   });
 
+  // ---- v0.15.1 batch: words actually missing from this app's own
+  // "Bizden Gelenler" articles + build-up sentence bank (measured: 79% of
+  // article words were translatable before this batch), plus the core
+  // academic-English set (analysis/basis/criteria/...) and sense fixes for
+  // entries whose single stored meaning was the wrong one for science
+  // reading (fine, significantly, study, leaves, ...). add() overwrites, so
+  // the "sense fix" block below intentionally replaces older entries.
+  add({
+    // plant science / soil / microplastics
+    "soil":"toprak","topsoil":"üst toprak","microplastic":"mikroplastik","microplastics":"mikroplastikler",
+    "nanoplastic":"nanoplastik","nanoplastics":"nanoplastikler","microfibre":"mikrolif","microfiber":"mikrolif",
+    "microfibres":"mikrolifler","microsphere":"mikroküre","microspheres":"mikroküreler",
+    "nutrient":"besin maddesi","nutrients":"besin maddeleri","nutritional":"beslenmeyle ilgili, besinsel",
+    "agricultural":"tarımsal","agriculture":"tarım","cultivation":"yetiştirme, tarım","fertility":"verimlilik",
+    "compost":"kompost","mulching":"malçlama","mulch":"malç","sewage":"kanalizasyon atığı","sludge":"çamur, arıtma çamuru",
+    "compaction":"sıkışma (toprak)","aggregation":"kümelenme","mineralisation":"mineralleşme","mineralization":"mineralleşme",
+    "sorption":"sorpsiyon (tutunma)","deposition":"birikme, çökelme","deposited":"biriktirildi, çökeldi",
+    "uptake":"alım (besin/madde alımı)","exudate":"salgı","exudates":"salgılar (kök salgıları)","exudation":"salgılama",
+    "rhizosphere":"rizosfer (kök çevresi)","belowground":"toprak altı","aboveground":"toprak üstü","underground":"yer altı",
+    "foliage":"yapraklar, yeşillik","apex":"uç, tepe (kök/sürgün ucu)","lateral":"yanal","vascular":"iletim (damarlı)",
+    "vessel":"damar, boru","vessels":"damarlar, iletim boruları","cylinder":"silindir","xylem":"ksilem","phloem":"floem",
+    "stomatal":"stomaya ait","stoma":"stoma (gözenek)","stomata":"stomalar (yaprak gözenekleri)",
+    "intercellular":"hücreler arası","cellular":"hücresel","tissue":"doku","morphology":"morfoloji, biçim yapısı",
+    "anatomy":"anatomi","physiology":"fizyoloji","physiological":"fizyolojik","metabolic":"metabolik",
+    "photosynthetic":"fotosentetik","fluorescence":"floresans","fluorescent":"floresan","chlorophyll":"klorofil",
+    "germination":"çimlenme","seedling":"fide","seedlings":"fideler","shoot":"sürgün; ateş etmek","yield":"verim; vermek, sağlamak",
+    "wheat":"buğday","maize":"mısır","lettuce":"marul","tomato":"domates","carrot":"havuç","tobacco":"tütün","taro":"taro (gölevez)",
+    "edible":"yenilebilir","crop":"ekin, ürün","crops":"ekinler, tarım ürünleri",
+    "oxidative":"oksidatif","antioxidant":"antioksidan","superoxide":"süperoksit","peroxide":"peroksit",
+    "dismutase":"dismutaz","catalase":"katalaz","peroxidase":"peroksidaz","peroxidases":"peroksidazlar",
+    "ascorbate":"askorbat","glutathione":"glutatyon","homeostasis":"homeostaz (iç denge)","phytotoxicity":"fitotoksisite (bitki zehirliliği)",
+    "toxicant":"zehirli madde","contaminant":"kirletici","contaminants":"kirleticiler","contaminated":"kirlenmiş",
+    "uncontaminated":"kirlenmemiş","pollutant":"kirletici madde","stressor":"stres etkeni","stressors":"stres etkenleri",
+    "calcium":"kalsiyum","magnesium":"magnezyum","phosphorus":"fosfor","potassium":"potasyum","nitrogen":"azot",
+    "polystyrene":"polistiren","polyacrylonitrile":"poliakrilonitril","polyethylene":"polietilen",
+    "microbial":"mikrobiyal","bacterial":"bakteriyel","fungus":"mantar","fungi":"mantarlar","insects":"böcekler",
+    "ecological":"ekolojik","biological":"biyolojik","biologically":"biyolojik olarak","systemic":"sistemik",
+    "physicochemical":"fizikokimyasal","spectroscopic":"spektroskopik","microscopy":"mikroskopi","nanoscale":"nano ölçekli",
+    "transplantation":"aktarma, nakil","abrasion":"aşınma, sürtünme","penetration":"nüfuz etme, girme",
+    "penetrate":"nüfuz etmek, içine girmek","penetrated":"nüfuz etti","sunlight":"güneş ışığı","airborne":"havada taşınan",
+    "millimetre":"milimetre","millimetres":"milimetre","millimeter":"milimetre","nm":"nanometre",
+    "inhibition":"engelleme, inhibisyon","allocation":"dağıtım, paylaştırma","synthesis":"sentez",
+    "persistent":"kalıcı, inatçı","heterogeneous":"heterojen, karışık yapılı","spherical":"küresel","mature":"olgun",
+    // academic English (high frequency in research writing)
+    "analysis":"analiz","analyses":"analizler","basis":"temel, esas","criteria":"ölçütler","criterion":"ölçüt",
+    "hypothesis":"hipotez","hypotheses":"hipotezler","phenomenon":"olgu","phenomena":"olgular","status":"durum",
+    "series":"dizi, seri","whereas":"oysa, -iken","thus":"böylece, bu nedenle","hence":"bu yüzden",
+    "associated":"ilişkili","associate":"ilişkilendirmek","assumption":"varsayım","availability":"bulunabilirlik, erişilebilirlik",
+    "substantially":"önemli ölçüde","considerably":"kayda değer ölçüde","subsequently":"daha sonra","consequently":"sonuç olarak",
+    "approximately":"yaklaşık olarak","apparently":"görünüşe göre","eventually":"sonunda","ultimately":"nihayetinde",
+    "frequently":"sıklıkla","immediately":"hemen","simultaneously":"eş zamanlı olarak","continuously":"sürekli olarak",
+    "remarkably":"dikkat çekici biçimde","surprisingly":"şaşırtıcı biçimde","necessarily":"zorunlu olarak",
+    "preferentially":"tercihen, öncelikli olarak","selectively":"seçici olarak","solely":"yalnızca","merely":"sadece",
+    "purely":"tamamen, sadece","superficially":"yüzeysel olarak","fundamentally":"temelden","irregularly":"düzensiz biçimde",
+    "investigate":"araştırmak","investigated":"araştırıldı","investigating":"araştıran, araştırırken","observed":"gözlemlendi",
+    "tested":"test edildi","determine":"belirlemek","determining":"belirleyen","represent":"temsil etmek",
+    "alter":"değiştirmek","altered":"değiştirilmiş","alterations":"değişiklikler","modify":"değiştirmek",
+    "modified":"değiştirilmiş","modifies":"değiştirir","extend":"uzatmak, genişletmek","depend":"bağlı olmak",
+    "dependent":"bağımlı, bağlı","differ":"farklılık göstermek","differed":"farklılık gösterdi","encounter":"karşılaşmak",
+    "encounters":"karşılaşmalar; karşılaşır","acquire":"edinmek","stimulate":"uyarmak, teşvik etmek","impair":"bozmak, zayıflatmak",
+    "regulates":"düzenler","disturb":"bozmak, rahatsız etmek","disturbance":"bozulma","disturbances":"bozulmalar",
+    "interaction":"etkileşim","interactions":"etkileşimler","interpretation":"yorum","implications":"sonuçlar, çıkarımlar",
+    "context":"bağlam","perspective":"bakış açısı","concept":"kavram","aspect":"yön, boyut","consideration":"değerlendirme",
+    "possibility":"olasılık","mechanical":"mekanik","functional":"işlevsel","fundamental":"temel","optimal":"en uygun",
+    "realistic":"gerçekçi","pristine":"bozulmamış, el değmemiş","intact":"sağlam, bozulmamış","inert":"eylemsiz, tepkimesiz",
+    "insufficient":"yetersiz","incomplete":"eksik","unclear":"belirsiz","obvious":"belli, açık","fascinating":"büyüleyici",
+    "unexpected":"beklenmedik","underestimated":"hafife alınmış","prolonged":"uzun süreli","long-term":"uzun vadeli",
+    "conventional":"geleneksel","continuous":"sürekli","static":"durağan","mobile":"hareketli","mobility":"hareketlilik",
+    "primary":"birincil","secondary":"ikincil","single":"tek, tekil","external":"dış","interior":"iç kısım",
+    "absent":"yok, bulunmayan","capable":"yetenekli, -ebilen","responsible":"sorumlu","balanced":"dengeli",
+    "concentrated":"yoğunlaştırılmış","combined":"birleştirilmiş","combination":"kombinasyon","combinations":"kombinasyonlar",
+    "mixture":"karışım","transformation":"dönüşüm","formation":"oluşum","promotion":"teşvik","initiation":"başlatma",
+    "preparation":"hazırlık","characteristics":"özellikler","indicators":"göstergeler","pathway":"yol, yolak",
+    "pathways":"yollar, yolaklar","fate":"akıbet, kader","entry":"giriş","zone":"bölge","spaces":"boşluklar, alanlar",
+    "barrier":"bariyer, engel","barriers":"engeller","template":"şablon","map":"harita; haritalamak","length":"uzunluk",
+    "band":"bant, şerit","bands":"bantlar","chain":"zincir","cycle":"döngü","cycling":"döngü, devir","slice":"dilim",
+    "chunk":"parça","shift":"kayma, değişim","act":"davranmak; yasa","activity":"etkinlik, aktivite","activating":"etkinleştiren",
+    "performance":"performans","practices":"uygulamalar","products":"ürünler","players":"aktörler, oyuncular",
+    "institutions":"kurumlar","policymakers":"politika yapıcılar","commentators":"yorumcular","opinions":"görüşler",
+    "philosophy":"felsefe","discussion":"tartışma","conversation":"sohbet","connection":"bağlantı","connected":"bağlı",
+    "absorbed":"emildi","absorbing":"emen","attracted":"çekildi","exposed":"maruz kalmış","exposing":"maruz bırakan",
+    "injured":"yaralanmış, hasar görmüş","isolated":"yalıtılmış, izole","surrounded":"çevrelenmiş","surrounding":"çevreleyen",
+    "occurring":"meydana gelen","originating":"kaynaklanan","manufactured":"üretilmiş","shaped":"biçimlendirilmiş",
+    "dominated":"hâkim olunan","simplified":"basitleştirilmiş","recognised":"tanınmış","recognized":"tanınmış",
+    "localised":"yerel, sınırlı","localized":"yerel, sınırlı","labelling":"etiketleme","labeling":"etiketleme",
+    "behave":"davranmak","behaved":"davrandı","converge":"birleşmek, yakınsamak","crossed":"geçti","trap":"tuzak; hapsetmek",
+    "propagate":"yaymak, çoğaltmak","reshape":"yeniden şekillendirmek","introduces":"tanıtır, ortaya koyar",
+    "complicate":"karmaşıklaştırmak","complicated":"karmaşık","disruptive":"bozucu","reactive":"reaktif, tepkimeli",
+    "analytical":"analitik","scientific":"bilimsel","caution":"dikkat, ihtiyat","artefacts":"yapay bulgular, artefaktlar",
+    "artifacts":"yapay bulgular, artefaktlar","amplifier":"yükseltici","upward":"yukarı doğru","topic":"konu","topics":"konular",
+    "freshly":"yeni, taze olarak","chaos":"kaos","lens":"mercek","plus":"artı","speed":"hız","ring":"halka; zil",
+    "derived":"türetilmiş, kaynaklı","derive":"türetmek","organic":"organik","aged":"yaşlanmış, eskimiş","combining":"birleştiren","sing":"şarkı söylemek","king":"kral",
+    "accumulate":"birikmek","accumulation":"birikim","accumulated":"birikmiş","exposure":"maruz kalma",
+    // sense fixes (replace a misleading single sense)
+    "fine":"ince; iyi; para cezası","significantly":"önemli ölçüde, anlamlı şekilde","significant":"önemli, anlamlı",
+    "study":"çalışma; incelemek","studied":"incelendi, çalışıldı","studying":"inceleyen, çalışan",
+    "leaves":"yapraklar; ayrılır","present":"mevcut; sunmak","lead":"yol açmak; kurşun (Pb)","matter":"madde; önemli olmak",
+    "feed":"beslemek","fed":"beslendi","bed":"yatak","need":"ihtiyaç; ihtiyaç duymak","seed":"tohum",
+    "address":"adres; ele almak","as":"olarak; -dığı için; gibi","plant":"bitki; dikmek","matters":"önemlidir; konular"
+  });
+
+  // Connective/academic phrases. translate() now finds these INSIDE a longer
+  // selection too (previously only when the selection was exactly the phrase).
+  add({
+    "in order to":"-mek için","as well as":"ve de, ...yanı sıra","due to":"nedeniyle","because of":"yüzünden, nedeniyle",
+    "such as":"gibi","according to":"göre","in addition":"ek olarak","in addition to":"-e ek olarak",
+    "on the other hand":"öte yandan","in contrast":"buna karşın","in contrast to":"-in aksine","as a result":"sonuç olarak",
+    "as a result of":"-in sonucu olarak","in terms of":"açısından","with respect to":"bakımından","in response to":"-e yanıt olarak",
+    "rather than":"-den ziyade","instead of":"yerine","even though":"-e rağmen, -se bile","even if":"-se bile",
+    "so that":"böylece, -sin diye","as long as":"-dığı sürece","at least":"en azından","at the same time":"aynı zamanda",
+    "for example":"örneğin","for instance":"örneğin","in fact":"aslında","in particular":"özellikle","of course":"elbette",
+    "a number of":"birkaç, bir dizi","a lot of":"çok","in other words":"başka bir deyişle","so far":"şimdiye kadar",
+    "take place":"gerçekleşmek","takes place":"gerçekleşir","carry out":"yürütmek","carried out":"yürütüldü",
+    "lead to":"yol açmak","leads to":"yol açar","led to":"yol açtı","result in":"ile sonuçlanmak","results in":"ile sonuçlanır",
+    "depend on":"-e bağlı olmak","depends on":"-e bağlıdır","rely on":"-e dayanmak","focus on":"-e odaklanmak",
+    "point out":"belirtmek","find out":"öğrenmek","set up":"kurmak","break down":"parçalanmak","build up":"birikmek",
+    "root system":"kök sistemi","root hair":"kök tüyü","root hairs":"kök tüyleri","lateral root":"yan kök","lateral roots":"yan kökler",
+    "cell wall":"hücre duvarı","cell walls":"hücre duvarları","oxidative stress":"oksidatif stres","reactive oxygen species":"reaktif oksijen türleri",
+    "heavy metals":"ağır metaller","soil organic matter":"toprak organik maddesi","organic matter":"organik madde",
+    "plastic mulch":"plastik malç","sewage sludge":"arıtma çamuru","food chain":"besin zinciri","nutrient uptake":"besin alımı",
+    "long term":"uzun vadede","short term":"kısa vadede","in vitro":"laboratuvar ortamında (in vitro)","in vivo":"canlı organizmada (in vivo)"
+  });
+
   // Multi-word phrase keys above (e.g. "climate change") are matched first,
   // before falling back to single-word lookup.
   var PHRASES = Object.keys(DICT).filter(function (k) { return k.indexOf(" ") !== -1; })
     .sort(function (a, b) { return b.length - a.length; });
 
   // ---- Light lemmatizer: turn an inflected form into candidate stems ----
+  // Guards (v0.15.1): stems shorter than 3 letters are never tried (that is
+  // how "as" became "a" -> "bir" and "bed" became "be" -> "olmak"), "-eed"
+  // words keep their "ed" (feed/need/seed/speed are not past tenses), and
+  // Latin/Greek "-us/-is/-ss" endings keep their "s" (status, basis, virus).
   function lemmaCandidates(w) {
     var out = [w];
-    if (/ies$/.test(w)) out.push(w.slice(0, -3) + "y");
-    if (/([^aeiou])es$/.test(w)) out.push(w.slice(0, -2));
-    if (/s$/.test(w) && !/ss$/.test(w)) out.push(w.slice(0, -1));
-    if (/ing$/.test(w)) {
+    var push = function (c) { if (c && c.length >= 3) out.push(c); };
+    if (/ies$/.test(w)) push(w.slice(0, -3) + "y");
+    if (/([^aeiou])es$/.test(w)) push(w.slice(0, -2));
+    if (/s$/.test(w) && !/(ss|us|is)$/.test(w)) push(w.slice(0, -1));
+    if (/ing$/.test(w) && w.length > 5) {
       var stem = w.slice(0, -3);
-      out.push(stem, stem + "e");
+      push(stem); push(stem + "e");
       if (/([b-df-hj-np-tv-z])\1$/.test(stem)) out.push(stem.slice(0, -1)); // running -> run
     }
-    if (/ed$/.test(w)) {
+    if (/ed$/.test(w) && !/eed$/.test(w) && w.length > 4) {
       var stem2 = w.slice(0, -2);
-      out.push(stem2, stem2 + "e");
+      push(stem2); push(stem2 + "e");
       if (/([b-df-hj-np-tv-z])\1$/.test(stem2)) out.push(stem2.slice(0, -1)); // stopped -> stop
     }
     if (/ied$/.test(w)) out.push(w.slice(0, -3) + "y"); // tried -> try
-    if (/ly$/.test(w)) out.push(w.slice(0, -2));
+    if (/ly$/.test(w) && w.length >= 5) push(w.slice(0, -2));
     if (/est$/.test(w)) {
       var stem3 = w.slice(0, -3); // biggest -> "bigg"
       out.push(stem3, w.slice(0, -2));
@@ -1802,25 +1930,65 @@
     for (var i = 0; i < candidates.length; i++) {
       if (DICT.hasOwnProperty(candidates[i])) return DICT[candidates[i]];
     }
+    // Hyphenated compounds ("sewage-derived", "long-lasting"): translate the
+    // parts when the whole form isn't listed (v0.15.1).
+    if (w.indexOf("-") > 0) {
+      var parts = w.split("-").filter(Boolean).map(function (p) { return lookupWord(p); });
+      if (parts.length > 1 && parts.every(Boolean)) return parts.join(" ");
+    }
     return null;
   }
 
   // Translates a word OR a short phrase. Phrases first try a whole-phrase
   // dictionary hit (e.g. "climate change"), then fall back to translating
   // word-by-word and joining — a rough approximation, not real grammar.
+  var MAX_PHRASE_WORDS = 5;
+  // In a multi-word (rough, word-by-word) translation only the first listed
+  // sense of each word is used, so "plants" reads "bitki", not "bitki; dikmek".
+  function firstSense(tr) { return String(tr).split(";")[0].split(",")[0].trim(); }
+  function norm(w) { return String(w || "").toLowerCase().replace(/[’]/g, "'").replace(/^[^a-z]+|[^a-z]+$/g, ""); }
+
   function translate(text) {
     var raw = String(text || "").trim();
     if (!raw) return null;
-    var lower = raw.toLowerCase();
-    for (var i = 0; i < PHRASES.length; i++) {
-      if (lower === PHRASES[i]) return DICT[PHRASES[i]];
-    }
     var words = raw.split(/\s+/);
     if (words.length === 1) return lookupWord(words[0]);
-    var parts = words.map(lookupWord);
-    if (parts.every(function (p) { return !p; })) return null; // nothing recognized at all
-    return parts.map(function (p, i) { return p || words[i]; }).join(" ");
+    // Greedy longest-phrase-first scan (v0.15.1): "in order to" inside a
+    // longer selection now becomes "-mek için" instead of being translated
+    // word by word ("içinde order -e").
+    var out = [], any = false, i = 0;
+    while (i < words.length) {
+      var hit = null;
+      for (var n = Math.min(MAX_PHRASE_WORDS, words.length - i); n >= 2 && !hit; n--) {
+        var key = words.slice(i, i + n).map(norm).join(" ");
+        if (DICT.hasOwnProperty(key)) hit = { tr: DICT[key], n: n };
+      }
+      if (hit) { out.push(firstSense(hit.tr)); any = true; i += hit.n; continue; }
+      var p = lookupWord(words[i]);
+      if (p) any = true;
+      out.push(p ? firstSense(p) : words[i]);
+      i++;
+    }
+    return any ? out.join(" ") : null;
   }
 
-  global.OfflineTranslate = { translate: translate, wordCount: Object.keys(DICT).length };
+  // Given the text around a tapped word (word index `idx` within `words`),
+  // returns the longest dictionary phrase that contains that word, e.g.
+  // tapping "order" in "...in order to reduce..." -> {phrase:"in order to",
+  // tr:"-mek için"}. null when the word isn't part of a known phrase.
+  function phraseAround(words, idx) {
+    var best = null;
+    for (var start = Math.max(0, idx - MAX_PHRASE_WORDS + 1); start <= idx; start++) {
+      for (var end = Math.min(words.length, start + MAX_PHRASE_WORDS); end > idx; end--) {
+        if (end - start < 2) continue;
+        var key = words.slice(start, end).map(norm).join(" ");
+        if (DICT.hasOwnProperty(key) && (!best || key.split(" ").length > best.phrase.split(" ").length)) {
+          best = { phrase: key, tr: DICT[key] };
+        }
+      }
+    }
+    return best;
+  }
+
+  global.OfflineTranslate = { translate: translate, phraseAround: phraseAround, wordCount: Object.keys(DICT).length };
 })(window);

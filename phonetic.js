@@ -181,6 +181,35 @@
     return w;
   }
 
+  // v0.15.1: irregular spellings the letter-pattern fallback gets wrong
+  // ("though" -> "taf", "island" -> "island" ...). Added on top of the
+  // exceptions above; same rough Turkish-orthography style.
+  var MORE = {
+    "though":"dou","although":"oldou","thought":"tot","through":"tru","throughout":"truaut","thorough":"tarı",
+    "tough":"taf","rough":"raf","enough":"inaf","cough":"kof","bought":"bot","brought":"brot","caught":"kot",
+    "taught":"tot","daughter":"dotır","laugh":"lef","eight":"eyt","weight":"veyt","height":"hayt","light":"layt",
+    "right":"rayt","night":"nayt","high":"hay","sign":"sayn","design":"dizayn","foreign":"forın",
+    "island":"aylınd","women":"vimin","woman":"vumın","colonel":"körnıl","iron":"ayırn","answer":"ensır",
+    "listen":"lisın","often":"ofın","castle":"kesıl","knowledge":"nolıc","know":"nou","known":"noun","knew":"nyu",
+    "walk":"vok","talk":"tok","half":"hef","calm":"kam","salmon":"semın","debt":"det","doubt":"daut",
+    "receipt":"risit","psychology":"saykolıci","pneumonia":"nyumounya","honest":"onıst","hour":"auır",
+    "environment":"envayrınmınt","environmental":"envayrınmentıl","biology":"bayolıci","biological":"bayılocikıl",
+    "photosynthesis":"foutousintısis","chlorophyll":"klorıfil","climate":"klaymıt","science":"sayıns",
+    "scientific":"sayıntifik","species":"spişiz","nucleus":"nyukliıs","enzyme":"enzaym","oxygen":"oksicın",
+    "hydrogen":"haydrocın","nitrogen":"naytrocın","carbon":"karbın","molecule":"molıkyul","organism":"orgınizım",
+    "organisms":"orgınizımz","microplastic":"maykroplestik","microplastics":"maykroplestiks","plastic":"plestik",
+    "soil":"soyl","root":"rut","roots":"ruts","leaf":"lif","leaves":"livz","seed":"sid","growth":"grout",
+    "data":"deytı","analysis":"ınelısis","hypothesis":"haypotısis","research":"risörç","measure":"mejır",
+    "pressure":"preşır","nature":"neyçır","future":"fyuçır","culture":"kalçır","temperature":"temprıçır",
+    "people":"pipıl","because":"bikoz","said":"sed","says":"sez","does":"daz","done":"dan","one":"van","once":"vans",
+    "two":"tu","build":"bild","built":"bilt","busy":"bizi","business":"biznıs","minute":"minıt","area":"eriı",
+    "increase":"inkris","decrease":"dikris","process":"prouses","focus":"foukıs","virus":"vayrıs","crisis":"kraysis",
+    "ocean":"ouşın","health":"helt","heart":"hart","earth":"ört","learn":"lörn","early":"örli","world":"vörld",
+    "question":"kvesçın","usually":"yujuıli","special":"speşıl","social":"souşıl","potential":"pıtenşıl",
+    "nutrient":"nyutriınt","nutrients":"nyutriınts","toxic":"toksik","agriculture":"egrikalçır","agricultural":"egrikalçırıl"
+  };
+  for (var mk in MORE) if (MORE.hasOwnProperty(mk)) EXCEPTIONS[mk] = MORE[mk];
+
   function translitWord(raw) {
     var stripped = raw.replace(/[^A-Za-z']/g, "");
     if (!stripped) return "";

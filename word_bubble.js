@@ -29,6 +29,11 @@
 
   var deps = {
     translate: function () { return null; },
+    // v0.15.1 optional hooks: phrase(words, idx) -> {phrase, tr} | null
+    // (offline phrase containing the tapped word); translateOnline(text) ->
+    // Promise<string|null> (network fallback / sentence translation).
+    phrase: function () { return null; },
+    translateOnline: null,
     onSave: function () {},
     onDetail: function () {},
     onListen: function () {},
@@ -36,33 +41,46 @@
   };
   var bubbleEl = null;
   var currentWord = null;
+  var currentCtx = null;   // { words, idx, sentence } around the tapped word
+  var onlineState = null;  // { word, status: "loading"|"done"|"fail", tr }
+  var sentenceState = null; // { status, tr, sentence }
+
+  function tr(key, fallback) {
+    var t = global.I18N && global.I18N.t;
+    var v = t ? t(key) : null;
+    return v && v !== key ? v : fallback;
+  }
 
   function injectStyles() {
     if (document.getElementById("word-bubble-styles")) return;
     var css = document.createElement("style");
     css.id = "word-bubble-styles";
-    // Zero border-radius everywhere, per the app's design system.
+    // v0.15 redesign: rounded card, soft shadow (was a sharp-edged box).
     css.textContent = [
-      "#word-bubble{position:fixed;z-index:80;max-width:min(300px,calc(100vw - 24px));",
-      "background:var(--color-surface);border:1px solid var(--color-text);",
-      "box-shadow:0 2px 0 0 var(--color-text);padding:10px 12px;display:none;}",
+      "#word-bubble{position:fixed;z-index:80;max-width:min(320px,calc(100vw - 24px));",
+      "background:var(--color-card,var(--color-surface));border:1px solid var(--color-line,var(--color-divider));",
+      "border-radius:var(--radius-md,12px);box-shadow:var(--shadow-lg);padding:12px 14px;display:none;}",
       "#word-bubble.on{display:block;}",
-      "#word-bubble .wb-head{display:flex;align-items:baseline;gap:8px;margin-bottom:2px;}",
-      "#word-bubble .wb-word{font-family:var(--font-heading);font-weight:800;font-size:15px;",
-      "overflow-wrap:anywhere;}",
-      "#word-bubble .wb-tr{font-size:15px;line-height:1.35;overflow-wrap:anywhere;}",
+      "#word-bubble .wb-head{display:flex;align-items:baseline;gap:8px;margin-bottom:4px;}",
+      "#word-bubble .wb-word{font-family:var(--font-heading);font-weight:700;font-size:16px;overflow-wrap:anywhere;}",
+      "#word-bubble .wb-tr{font-size:15px;line-height:1.4;overflow-wrap:anywhere;}",
       "#word-bubble .wb-miss{font-size:12.5px;opacity:.6;font-style:italic;}",
-      "#word-bubble .wb-actions{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap;}",
-      "#word-bubble .wb-btn{font-size:11.5px;padding:5px 9px;border:1px solid var(--color-divider);",
-      "cursor:pointer;user-select:none;white-space:nowrap;}",
+      "#word-bubble .wb-src{font-size:10.5px;opacity:.5;margin-left:4px;font-style:normal;}",
+      "#word-bubble .wb-phrase{margin-top:8px;padding:7px 9px;border-radius:8px;font-size:13px;line-height:1.35;",
+      "background:color-mix(in srgb,var(--color-accent) 10%,transparent);}",
+      "#word-bubble .wb-phrase b{font-weight:600;}",
+      "#word-bubble .wb-sent{margin-top:8px;padding-top:8px;border-top:1px solid var(--color-line,var(--color-divider));",
+      "font-size:13.5px;line-height:1.45;}",
+      "#word-bubble .wb-actions{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;}",
+      "#word-bubble .wb-btn{font-size:12px;padding:6px 10px;border:1px solid var(--color-line,var(--color-divider));",
+      "border-radius:999px;cursor:pointer;user-select:none;white-space:nowrap;}",
       "#word-bubble .wb-btn:active{background:color-mix(in srgb,var(--color-text) 8%,transparent);}",
-      "#word-bubble .wb-btn.on{background:var(--color-accent);color:var(--color-bg);border-color:var(--color-accent);}",
-      // The little pointer triangle, flipped when the bubble sits below.
-      "#word-bubble .wb-arrow{position:absolute;width:9px;height:9px;background:var(--color-surface);",
-      "border-left:1px solid var(--color-text);border-top:1px solid var(--color-text);",
+      "#word-bubble .wb-btn.on{background:var(--color-accent);color:#fff;border-color:var(--color-accent);}",
+      "#word-bubble .wb-arrow{position:absolute;width:10px;height:10px;background:var(--color-card,var(--color-surface));",
+      "border-left:1px solid var(--color-line,var(--color-divider));border-top:1px solid var(--color-line,var(--color-divider));",
       "transform:rotate(45deg);}",
-      "#word-bubble.below .wb-arrow{top:-5px;}",
-      "#word-bubble.above .wb-arrow{bottom:-5px;transform:rotate(225deg);}"
+      "#word-bubble.below .wb-arrow{top:-6px;}",
+      "#word-bubble.above .wb-arrow{bottom:-6px;transform:rotate(225deg);}"
     ].join("");
     document.head.appendChild(css);
   }
@@ -117,29 +135,118 @@
     wordRange.setEnd(node, end);
     var rect = wordRange.getBoundingClientRect();
     wordRange.detach && wordRange.detach();
-    return { word: word, rect: rect };
+    return { word: word, rect: rect, ctx: contextFor(node, start) };
+  }
+
+  // The words and the sentence around the tap. Glossary <span>s split a
+  // paragraph into several text nodes, so offsets are measured against the
+  // enclosing sentence/paragraph element's full text, not the bare node.
+  function contextFor(node, startInNode) {
+    try {
+      var block = node.parentElement && node.parentElement.closest(".tts-sentence, p, .sentence, .stage-sentence, div");
+      if (!block) return null;
+      var pre = document.createRange();
+      pre.setStart(block, 0);
+      pre.setEnd(node, startInNode);
+      var offset = pre.toString().length;
+      var full = block.textContent || "";
+      // sentence = text between the nearest sentence ends around the tap
+      var sStart = 0, sEnd = full.length, m, re = /[.!?](?=\s|$)/g;
+      while ((m = re.exec(full))) {
+        if (m.index < offset) sStart = m.index + 1;
+        else { sEnd = m.index + 1; break; }
+      }
+      var sentence = full.slice(sStart, sEnd).trim();
+      var before = full.slice(sStart, offset).trim();
+      var words = sentence.split(/\s+/).filter(Boolean);
+      var idx = before ? before.split(/\s+/).filter(Boolean).length : 0;
+      if (idx >= words.length) idx = words.length - 1;
+      return { words: words, idx: idx, sentence: sentence };
+    } catch (e) { return null; }
   }
 
   function escapeHtml(s) {
-    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
   }
 
   function render(word) {
     var el = ensureBubble();
-    var tr = deps.translate(word);
+    var t = deps.translate(word);
     var saved = deps.isSaved(word);
+    var ph = currentCtx ? deps.phrase(currentCtx.words, currentCtx.idx) : null;
+    var main;
+    if (t) {
+      main = '<div class="wb-tr">' + escapeHtml(t) + "</div>";
+    } else if (onlineState && onlineState.word === word && onlineState.status === "done") {
+      main = '<div class="wb-tr">' + escapeHtml(onlineState.tr) +
+        '<span class="wb-src">' + escapeHtml(tr("bubble.online", "çevrimiçi")) + "</span></div>";
+    } else if (onlineState && onlineState.word === word && onlineState.status === "loading") {
+      main = '<div class="wb-miss">' + escapeHtml(tr("bubble.searching", "Çevrimiçi aranıyor…")) + "</div>";
+    } else {
+      main = '<div class="wb-miss">' + escapeHtml(tr("bubble.notFound", "Bu kelime offline sözlükte yok.")) + "</div>";
+    }
+    var phraseHtml = ph
+      ? '<div class="wb-phrase"><b>' + escapeHtml(ph.phrase) + "</b> → " + escapeHtml(ph.tr) + "</div>"
+      : "";
+    var sentHtml = "";
+    if (sentenceState) {
+      sentHtml = '<div class="wb-sent">' + (sentenceState.status === "loading"
+        ? '<span class="wb-miss">' + escapeHtml(tr("bubble.translating", "Çevriliyor…")) + "</span>"
+        : escapeHtml(sentenceState.tr) + (sentenceState.rough
+          ? '<span class="wb-src">' + escapeHtml(tr("bubble.rough", "kelime kelime, yaklaşık")) + "</span>"
+          : '<span class="wb-src">' + escapeHtml(tr("bubble.online", "çevrimiçi")) + "</span>")) + "</div>";
+    }
+    var canSentence = currentCtx && currentCtx.words.length > 2 && !sentenceState;
     el.innerHTML =
       '<div class="wb-arrow"></div>' +
       '<div class="wb-head"><span class="wb-word">' + escapeHtml(word) + "</span></div>" +
-      (tr
-        ? '<div class="wb-tr">' + escapeHtml(tr) + "</div>"
-        : '<div class="wb-miss">Bu kelime offline sözlükte yok.</div>') +
+      main + phraseHtml + sentHtml +
       '<div class="wb-actions">' +
-        '<span class="wb-btn" data-wb="listen">🔊 Dinle</span>' +
-        '<span class="wb-btn' + (saved ? " on" : "") + '" data-wb="save">' + (saved ? "★ Kaydedildi" : "☆ Kaydet") + "</span>" +
-        '<span class="wb-btn" data-wb="detail">Detay →</span>' +
+        '<span class="wb-btn" data-wb="listen">🔊 ' + escapeHtml(tr("bubble.listen", "Dinle")) + "</span>" +
+        '<span class="wb-btn' + (saved ? " on" : "") + '" data-wb="save">' +
+          escapeHtml(saved ? "★ " + tr("bubble.saved", "Kaydedildi") : "☆ " + tr("bubble.save", "Kaydet")) + "</span>" +
+        (canSentence ? '<span class="wb-btn" data-wb="sentence">' + escapeHtml(tr("bubble.sentence", "Cümleyi çevir")) + "</span>" : "") +
+        '<span class="wb-btn" data-wb="detail">' + escapeHtml(tr("bubble.detail", "Detay")) + " →</span>" +
       "</div>";
     return el;
+  }
+
+  // Network fallback for a word the offline dictionary doesn't know.
+  function maybeLookupOnline(word) {
+    if (deps.translate(word) || !deps.translateOnline) return;
+    if (typeof navigator !== "undefined" && navigator.onLine === false) return;
+    onlineState = { word: word, status: "loading" };
+    deps.translateOnline(word).then(function (res) {
+      if (currentWord !== word) return;
+      onlineState = res ? { word: word, status: "done", tr: res } : { word: word, status: "fail" };
+      refresh();
+    }, function () {
+      if (currentWord !== word) return;
+      onlineState = { word: word, status: "fail" };
+      refresh();
+    });
+  }
+
+  // Sentence translation: online when possible, otherwise the rough offline
+  // word-by-word rendering (clearly labelled as approximate).
+  function translateSentence() {
+    if (!currentCtx) return;
+    var word = currentWord, sentence = currentCtx.sentence;
+    var rough = function () {
+      var r = deps.translate(sentence);
+      sentenceState = { status: "done", tr: r || "—", rough: true };
+      refresh();
+    };
+    var online = deps.translateOnline && !(typeof navigator !== "undefined" && navigator.onLine === false);
+    if (!online) { rough(); return; }
+    sentenceState = { status: "loading" };
+    refresh();
+    deps.translateOnline(sentence).then(function (res) {
+      if (currentWord !== word) return;
+      if (res) { sentenceState = { status: "done", tr: res, rough: false }; refresh(); }
+      else rough();
+    }, function () { if (currentWord === word) rough(); });
   }
 
   // Places the bubble above the word when there's room, otherwise below,
@@ -173,8 +280,12 @@
     }
   }
 
-  function show(word, rect) {
+  function show(word, rect, ctx) {
     currentWord = word;
+    currentCtx = ctx || null;
+    onlineState = null;
+    sentenceState = null;
+    maybeLookupOnline(word);
     var el = render(word);
     position(el, rect);
   }
@@ -188,14 +299,18 @@
   // flip to its saved state without the bubble jumping or closing.
   function refresh() {
     if (!currentWord || !bubbleEl || !bubbleEl.classList.contains("on")) return;
-    var left = bubbleEl.style.left, top = bubbleEl.style.top;
+    var before = bubbleEl.getBoundingClientRect();
     var wasAbove = bubbleEl.classList.contains("above");
-    render(currentWord);
+    render(currentWord);   // keeps inline left/top; only the content changes
     bubbleEl.classList.add("on");
     bubbleEl.classList.toggle("above", wasAbove);
     bubbleEl.classList.toggle("below", !wasAbove);
-    bubbleEl.style.left = left;
-    bubbleEl.style.top = top;
+    var h = bubbleEl.offsetHeight, margin = 8;
+    // An "above" bubble grows upward (its bottom edge stays by the word);
+    // a "below" bubble grows downward. Either way it is clamped on screen.
+    var top = wasAbove ? before.bottom - h : before.top;
+    top = Math.max(margin, Math.min(top, window.innerHeight - h - margin));
+    bubbleEl.style.top = Math.round(top) + "px";
   }
 
   function init(options) {
@@ -210,6 +325,7 @@
       var action = btn.getAttribute("data-wb");
       if (action === "listen") deps.onListen(currentWord);
       else if (action === "save") { deps.onSave(currentWord); refresh(); }
+      else if (action === "sentence") translateSentence();
       else if (action === "detail") { var w = currentWord; hide(); deps.onDetail(w); }
     });
 
@@ -236,7 +352,7 @@
       var hit = wordAtPoint(e.clientX, e.clientY);
       if (!hit) { hide(); return; }
       e.stopPropagation(); // don't let the document-level closer fire
-      show(hit.word, hit.rect);
+      show(hit.word, hit.rect, hit.ctx);
     });
   }
 

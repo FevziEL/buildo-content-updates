@@ -253,6 +253,7 @@
      on screens with the bottom nav it is hidden (the version is always shown
      in Settings > About), it stays on onboarding/login/detail screens. */
   body.has-bottom-nav #app-version-badge { display: none; }
+  body:has(#screen-detail.active) #app-version-badge { display: none; }
   .er-filter-row { display: flex; gap: 8px; padding: 0 0 12px; overflow-x: auto; }
   .er-filter-row .tag { border-radius: var(--radius-pill); padding: 6px 14px; cursor: pointer; white-space: nowrap; border: 1px solid var(--color-accent); }
   .er-card { padding: 14px; margin-bottom: 10px; background: var(--color-card); border: 1px solid var(--color-line); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); cursor: pointer; }
@@ -693,16 +694,16 @@
          deprioritized. -->
     <div class="settings-label" data-i18n="external.topic">Topic</div>
     <div class="er-filter-row" id="er-topic-row">
-      <span class="tag tag-accent" data-er-topic="all">All</span>
-      <span class="tag tag-outline" data-er-topic="science">Science</span>
-      <span class="tag tag-outline" data-er-topic="biology">Biology</span>
-      <span class="tag tag-outline" data-er-topic="plant_science">Plant Science</span>
-      <span class="tag tag-outline" data-er-topic="environment">Environmental Science</span>
-      <span class="tag tag-outline" data-er-topic="biotechnology">Biotechnology</span>
-      <span class="tag tag-outline" data-er-topic="ecology">Ecology</span>
-      <span class="tag tag-outline" data-er-topic="technology">Technology</span>
-      <span class="tag tag-outline" data-er-topic="health">Health</span>
-      <span class="tag tag-outline" data-er-topic="space">Space</span>
+      <span class="tag tag-accent" data-er-topic="all" data-i18n="er.topic.all">All</span>
+      <span class="tag tag-outline" data-er-topic="science" data-i18n="er.topic.science">Science</span>
+      <span class="tag tag-outline" data-er-topic="biology" data-i18n="er.topic.biology">Biology</span>
+      <span class="tag tag-outline" data-er-topic="plant_science" data-i18n="er.topic.plant_science">Plant Science</span>
+      <span class="tag tag-outline" data-er-topic="environment" data-i18n="er.topic.environment">Environmental Science</span>
+      <span class="tag tag-outline" data-er-topic="biotechnology" data-i18n="er.topic.biotechnology">Biotechnology</span>
+      <span class="tag tag-outline" data-er-topic="ecology" data-i18n="er.topic.ecology">Ecology</span>
+      <span class="tag tag-outline" data-er-topic="technology" data-i18n="er.topic.technology">Technology</span>
+      <span class="tag tag-outline" data-er-topic="health" data-i18n="er.topic.health">Health</span>
+      <span class="tag tag-outline" data-er-topic="space" data-i18n="er.topic.space">Space</span>
     </div>
     <div class="settings-label" data-i18n="external.source">Source</div>
     <div class="er-filter-row" id="er-source-row">
@@ -975,10 +976,10 @@
     </div>
     <h2 id="detail-title"></h2>
     <div style="display:flex; align-items:center; gap:14px; margin: -4px 0 16px;">
-      <a id="detail-link" class="source-link" style="margin:0;" href="#" target="_blank" rel="noopener">Kaynağında oku ↗</a>
+      <a id="detail-link" class="source-link" style="margin:0;" href="#" target="_blank" rel="noopener" data-i18n="detail.readSource">Kaynağında oku ↗</a>
       <span class="btn-ghost" id="btn-listen-article" style="cursor:pointer; font-size:12px; display:inline-flex; align-items:center; gap:5px;">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="7,5 20,12 7,19"></polygon></svg>
-        Makaleyi Dinle
+        <span data-i18n="detail.listenArticle">Makaleyi Dinle</span>
       </span>
     </div>
 
@@ -994,13 +995,13 @@
     </div>
 
     <div class="reading-mode-row">
-      <span style="font-size:11px; opacity:0.55;">Okuma:</span>
+      <span style="font-size:11px; opacity:0.55;" data-i18n="detail.readingLabel">Okuma:</span>
       <span class="font-btns">
         <span id="btn-reading-font-minus">A−</span><span id="btn-reading-font-plus">A+</span>
       </span>
-      <span class="tag tag-outline reading-width-opt" data-width="narrow">Narrow</span>
-      <span class="tag tag-accent reading-width-opt" data-width="normal">Normal</span>
-      <span class="tag tag-outline reading-width-opt" data-width="wide">Wide</span>
+      <span class="tag tag-outline reading-width-opt" data-width="narrow" data-i18n="detail.width.narrow">Narrow</span>
+      <span class="tag tag-accent reading-width-opt" data-width="normal" data-i18n="detail.width.normal">Normal</span>
+      <span class="tag tag-outline reading-width-opt" data-width="wide" data-i18n="detail.width.wide">Wide</span>
     </div>
 
     <!-- The Easy/Standard/Advanced/Original in-article rewrite selector
@@ -1016,14 +1017,14 @@
 
   <div class="practice-block">
     <div class="lesson-checklist" id="lesson-checklist"></div>
-    <h3 style="font-size: 17px; margin: 0 0 4px;">Build-up Pratiği</h3>
-    <p style="font-size: 12px; opacity: 0.65; margin: 0 0 10px;">Bu kategoriye uygun 3 cümle, her biri 10 adımda kelime kelime büyüyerek (build-up) genişler.</p>
+    <h3 style="font-size: 17px; margin: 0 0 4px;" data-i18n="detail.buildup.title">Build-up Pratiği</h3>
+    <p style="font-size: 12px; opacity: 0.65; margin: 0 0 10px;" data-i18n="detail.buildup.desc">Bu kategoriye uygun 3 cümle, her biri 10 adımda kelime kelime büyüyerek (build-up) genişler.</p>
     <p class="build-up-tip" id="build-up-tip"></p>
 
     <div class="seg-switch" id="seg-switch">
-      <div class="seg-item" data-idx="0">CÜMLE 1</div>
-      <div class="seg-item" data-idx="1">CÜMLE 2</div>
-      <div class="seg-item" data-idx="2">CÜMLE 3</div>
+      <div class="seg-item" data-idx="0" data-i18n="detail.sentence1">CÜMLE 1</div>
+      <div class="seg-item" data-idx="1" data-i18n="detail.sentence2">CÜMLE 2</div>
+      <div class="seg-item" data-idx="2" data-i18n="detail.sentence3">CÜMLE 3</div>
     </div>
 
     <div class="step-chips" id="step-chips"></div>
@@ -1054,8 +1055,8 @@
   <div class="hr" style="margin: 0 20px 20px;"></div>
 
   <div class="glossary-block" id="glossary-block">
-    <h3 style="font-size: 15px; margin: 0 0 4px;">Önemli Kelimeler</h3>
-    <p style="font-size: 12px; opacity: 0.65; margin: 0 0 14px;">Makaledeki önemli kelimeler ve İngilizce anlamları. Kaydetmek için dokun.</p>
+    <h3 style="font-size: 15px; margin: 0 0 4px;" data-i18n="glossary.title">Önemli Kelimeler</h3>
+    <p style="font-size: 12px; opacity: 0.65; margin: 0 0 14px;" data-i18n="glossary.desc">Makaledeki önemli kelimeler ve İngilizce anlamları. Kaydetmek için dokun.</p>
     <div id="glossary-list"></div>
   </div>
 </div>
@@ -1116,14 +1117,14 @@
     <div class="tr-section" style="margin-top:10px;">
       <div class="tr-header">
         <span class="tr-flag">🇹🇷</span>
-        <span class="tr-label">Türkçe</span>
+        <span class="tr-label" data-i18n="word.turkish">Türkçe</span>
       </div>
       <div id="word-modal-tr-body" class="tr-body"></div>
     </div>
     <div class="dialog-body" id="word-modal-def"></div>
     <div class="dialog-body" id="word-modal-example" style="opacity:0.75; font-style:italic; font-size:13px; margin-top:-8px;"></div>
     <div class="dialog-actions" style="justify-content:flex-start; flex-wrap:wrap;">
-      <span class="btn btn-secondary" id="btn-word-listen">🔊 Listen</span>
+      <span class="btn btn-secondary" id="btn-word-listen" data-i18n="word.listen">🔊 Listen</span>
       <span class="btn btn-secondary" id="btn-word-save">☆ Kelimeyi Kaydet</span>
       <span class="btn btn-secondary" id="btn-word-known" hidden>✓ Biliyorum</span>
     </div>
@@ -1136,15 +1137,15 @@
     <span class="icon-btn modal-close" id="btn-review-close">✕</span>
     <div class="review-progress" id="review-counter">1 / 5</div>
     <div class="dialog-title" id="review-word" style="text-align:center; font-size:26px;">word</div>
-    <div class="dialog-body" id="review-question" style="text-align:center; opacity:0.6;">What does this word mean?</div>
+    <div class="dialog-body" id="review-question" style="text-align:center; opacity:0.6;" data-i18n="review.question">What does this word mean?</div>
     <div class="dialog-body" id="review-answer" hidden style="text-align:center;"></div>
-    <span class="btn btn-secondary btn-block" id="btn-review-listen" hidden style="margin-bottom:8px;">🔊 Listen</span>
-    <span class="btn btn-primary btn-block" id="btn-review-show">Show answer</span>
+    <span class="btn btn-secondary btn-block" id="btn-review-listen" hidden style="margin-bottom:8px;" data-i18n="review.listen">🔊 Listen</span>
+    <span class="btn btn-primary btn-block" id="btn-review-show" data-i18n="review.show">Show answer</span>
     <div id="review-grades" hidden>
       <div class="dialog-actions" style="justify-content:center;">
-        <span class="btn btn-secondary review-grade-btn" data-grade="hard">Hard</span>
-        <span class="btn btn-secondary review-grade-btn" data-grade="good">Good</span>
-        <span class="btn btn-primary review-grade-btn" data-grade="easy">Easy</span>
+        <span class="btn btn-secondary review-grade-btn" data-grade="hard" data-i18n="review.hard">Hard</span>
+        <span class="btn btn-secondary review-grade-btn" data-grade="good" data-i18n="review.good">Good</span>
+        <span class="btn btn-primary review-grade-btn" data-grade="easy" data-i18n="review.easy">Easy</span>
       </div>
     </div>
   </div>
@@ -1168,7 +1169,7 @@
 <!-- ═══════════════ SHADOWING MODE OVERLAY (3 levels) ═══════════════ -->
 <div class="dialog-backdrop" id="shadowing-overlay" hidden>
   <div class="dialog">
-    <div id="shadowing-level-label" class="stage-level-label">GUIDED SHADOWING</div>
+    <div id="shadowing-level-label" class="stage-level-label" data-i18n="shadowing.levelLabel">GUIDED SHADOWING</div>
     <div class="dialog-title" style="text-align:center;" data-i18n="shadowing.title">Shadowing Mode</div>
     <div class="dialog-body" style="text-align:center; opacity:0.65; margin-top:-8px;" data-i18n="shadowing.subtitle">Listen to the sentence, then repeat it aloud.</div>
     <div id="shadowing-counter" class="stage-counter">CÜMLE 1 / 3</div>

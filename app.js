@@ -6,7 +6,7 @@
   // with CHANGELOG below, in Settings → Hakkında. Add a new entry here
   // (newest first) every time APP_VERSION changes — this is the single
   // source both the badge and the About screen's changelog read from.
-  var APP_VERSION = "0.15.1";
+  var APP_VERSION = "0.15.2";
   // Local data-format version — bumped whenever the *shape* of what's
   // stored in localStorage changes in a way a future migration might need
   // to know about (change list §18). Reads are always safe-fallback
@@ -14,6 +14,12 @@
   // looking only — nothing here performs a destructive migration.
   var DATA_SCHEMA_VERSION = 1;
   var CHANGELOG = [
+    {
+      version: "0.15.2", notes: [
+        "İstatistik hatası düzeltildi: build-up'ta her adım ayrı bir \"cümle\" ve sabit 30 saniye sayılıyordu; 3 cümlelik bir ders İlerleme'de 30 cümle / 15 dakika görünüyordu (tamamlama ekranı ise 3 cümle / 1 dakika diyordu). Artık bir cümle 10. adıma ulaşınca bir kez sayılıyor, pratik süresi de gerçek geçen süreden hesaplanıyor (adımlar arası en fazla 2 dakika sayılır, açık unutulan ekran süreyi şişirmez). Daha önce kaydedilmiş sayılar değişmez.",
+        "Yeni kurulumda bildirim zili, uygulamayla birlikte gelen tüm \"Bizden Gelenler\" yazılarını yeni bildirim sayıyordu (rozet 9). Artık sadece sonradan gelen yeni içerik bildirim olarak sayılıyor. Alıştırma adları her ekranda aynı (Gölge Tekrar, Hatırlama, Anlama, Rehberli Konuşma, Sıra Sende); öğrenme geçmişindeki cümle sayısının yanına \"cümle\" etiketi eklendi."
+      ]
+    },
     {
       version: "0.15.1", notes: [
         "Türkçe çeviri büyük ölçüde iyileştirildi: sözlüğe ~400 kelime ve kalıp eklendi (3.130 → 3.527), uygulamanın kendi \"Bizden Gelenler\" yazılarındaki kelimelerin çevrilebilme oranı %79'dan %99,9'a çıktı (toprak, mikroplastik, besin maddesi, alım, stoma, oksidatif stres, akademik bağlaçlar…). Yanlış anlamlar düzeltildi (\"fine\" artık sadece \"para cezası\" değil; \"significantly\" → \"önemli ölçüde\"). Kelime kökü bulucudaki hatalar giderildi (\"as\" artık \"bir\", \"bed\" artık \"olmak\" diye çevrilmiyor).",
@@ -464,10 +470,21 @@
     Store.set(K.streak, s);
     return s;
   }
-  function recordSentencePractice() {
+  // v0.15.1 fix: this used to run on EVERY new build-up step and add a
+  // fixed 0.5 min each time, so one 10-step sentence counted as 10
+  // "sentences" and 5 minutes (a 3-sentence lesson showed 30 sentences /
+  // 15 min on Progress while the completion screen said 3 / 1 min).
+  // Now: practice time is the real time between consecutive build-up
+  // actions (each gap capped at 2 min so an idle open screen doesn't
+  // count), and a sentence is counted once, when it reaches step 10.
+  var PRACTICE_GAP_CAP_MS = 2 * 60 * 1000;
+  var lastPracticeAt = 0;
+  function recordSentencePractice(completedSentence) {
     var d = getDaily();
-    d.sentences += 1;
-    d.minutes = d.minutes + 0.5; // rough estimate: ~30s per sentence step burst
+    var now = Date.now();
+    if (lastPracticeAt) d.minutes += Math.min(now - lastPracticeAt, PRACTICE_GAP_CAP_MS) / 60000;
+    lastPracticeAt = now;
+    if (completedSentence) d.sentences += 1;
     saveDaily(d);
     bumpStreak();
   }
@@ -2039,7 +2056,7 @@
     // article, tapping back to an earlier chip, or switching sentences all
     // added to the daily "sentences practiced" count and to practice
     // minutes, inflating stats the app promises are real.
-    if (persistBuildProgress()) recordSentencePractice();
+    if (persistBuildProgress()) recordSentencePractice(state.step === 10);
 
     var hint = document.getElementById("next-hint");
     if (state.step === 10) {
@@ -2917,6 +2934,7 @@
     renderBodyWithSentenceSpans(a.bodyParagraphs || []);
     applyReadingWidth();
     state.sessionStartTime = Date.now();
+    lastPracticeAt = Date.now(); // reading before the first build-up step counts (gap-capped)
     var hero = document.getElementById("detail-hero");
     var heroSrc = safeImgUrl(a.image);
     if (heroSrc) {
@@ -3510,7 +3528,7 @@
       return '<div class="history-row">' +
         '<div class="history-date">' + formatHistoryDate(d.date) + "</div>" +
         '<div class="history-meta">' + d.articles + " " + articlesWord + " · " + Math.round(d.minutes) + " " + minutesWord +
-          (d.sentences ? " · " + d.sentences : "") + "</div>" +
+          (d.sentences ? " · " + d.sentences + " " + t("progress.history.sentences") : "") + "</div>" +
       "</div>";
     }).join("");
   }
@@ -4022,6 +4040,14 @@
     var name = document.getElementById("login-name").value.trim();
     if (!name) { document.getElementById("login-name").focus(); return; }
     localStorage.setItem("shadow_user", name);
+    // A brand-new install showed every bundled "Bizden Gelenler" piece as
+    // an unread notification (badge "9"). The bell is meant to announce
+    // content that ARRIVES later, so on a fresh profile (no seen-list, no
+    // progress yet) the pieces that ship with the app are marked seen. They
+    // stay listed and readable; only the badge count starts at zero.
+    if (localStorage.getItem(K.notifSeen) === null && !Object.keys(Store.get(K.progress, {}) || {}).length) {
+      Store.set(K.notifSeen, CUSTOM_ARTICLES.map(function (a) { return a.id; }));
+    }
     document.getElementById("screen-login").classList.remove("active");
     goHome();
   });

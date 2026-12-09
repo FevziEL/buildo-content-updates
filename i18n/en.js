@@ -344,6 +344,7 @@
     "detail.buildup.title": "Build-up Practice",
     "detail.buildup.desc": "3 sentences for this topic, each growing word by word over 10 steps (build-up).",
     "detail.buildup.tip": "Listen first, then repeat the sentence out loud before moving on.",
+    "progress.history.sentences": "sentences",
     "detail.sentence1": "SENTENCE 1",
     "detail.sentence2": "SENTENCE 2",
     "detail.sentence3": "SENTENCE 3",

@@ -1,22 +1,22 @@
 {
-  "contentVersion": 23,
+  "contentVersion": 24,
   "minAppVersionCode": 20,
-  "notes": "v0.15.0: yeni arayüz tasarımı (kartlar, yüzen gezinme çubuğu, daha rahat okuma) + gün değişimi ve güvenlik düzeltmeleri.",
+  "notes": "v0.15.1: Türkçe çeviri iyileştirmesi (sözlük 3.527 kelime, kalıp ipuçları, cümle çevirisi), arayüz Türkçeleştirmesi ve okunuş düzeltmeleri.",
   "files": [
     {
       "path": "app.js",
-      "url": "https://raw.githubusercontent.com/FevziEL/buildo-content-updates/4103b946f6b2827d6c2d1e75ab928eaeb7ee646d/app.js",
-      "sha256": "969d351f16a5b4e910fed602ebe52de1a51f20172d23e94271e9bbf980447a31"
+      "url": "https://raw.githubusercontent.com/FevziEL/buildo-content-updates/6f26c5322f21d65191981474c45af51e06c1b5f8/app.js",
+      "sha256": "cbfeae0e29ada1747b8017c15e72089b49af137889ba3114782e390952c53e5b"
     },
     {
       "path": "dict_en_tr.js",
-      "url": "https://raw.githubusercontent.com/FevziEL/buildo-content-updates/5b7d5a9e281c37e7c6de0ce6f2ef9266c16eada4/dict_en_tr.js",
-      "sha256": "01dc655acf9b897fc3b815c1733c9812a8af2ac3dfe92da2e954c14ca2f859d9"
+      "url": "https://raw.githubusercontent.com/FevziEL/buildo-content-updates/6f26c5322f21d65191981474c45af51e06c1b5f8/dict_en_tr.js",
+      "sha256": "5cae6b8179c26cddfc327decab5cff6c3c887b990f3a83820deb1a1ef8b091a1"
     },
     {
       "path": "phonetic.js",
-      "url": "https://raw.githubusercontent.com/FevziEL/buildo-content-updates/5b7d5a9e281c37e7c6de0ce6f2ef9266c16eada4/phonetic.js",
-      "sha256": "756c5f790cb4e25ae1b647726bd0148f66da0aadbe4fc776a864a8f2a6c46abe"
+      "url": "https://raw.githubusercontent.com/FevziEL/buildo-content-updates/6f26c5322f21d65191981474c45af51e06c1b5f8/phonetic.js",
+      "sha256": "b1cf5393623f5ba57ab9182b97e9d0a1d704076b4ae5866c6bffe512557b73c8"
     },
     {
       "path": "sentences.js",
@@ -25,13 +25,13 @@
     },
     {
       "path": "word_bubble.js",
-      "url": "https://raw.githubusercontent.com/FevziEL/buildo-content-updates/5b7d5a9e281c37e7c6de0ce6f2ef9266c16eada4/word_bubble.js",
-      "sha256": "3b67fe72eade294e373c41541bfc90cefeb81408ba2a348cb1b81bfb9cf17766"
+      "url": "https://raw.githubusercontent.com/FevziEL/buildo-content-updates/6f26c5322f21d65191981474c45af51e06c1b5f8/word_bubble.js",
+      "sha256": "91f70efefe357c961b6c68c0ad00d1fc15481f969fe8e00fa57e1795281a0ae9"
     },
     {
       "path": "index.html",
-      "url": "https://raw.githubusercontent.com/FevziEL/buildo-content-updates/4103b946f6b2827d6c2d1e75ab928eaeb7ee646d/index.html",
-      "sha256": "9d95a70fb812aa1e912daebdf20fb35bf155a85952104668af5300dda71a27bf"
+      "url": "https://raw.githubusercontent.com/FevziEL/buildo-content-updates/6f26c5322f21d65191981474c45af51e06c1b5f8/index.html",
+      "sha256": "4fd0a18c7559a0c74c5ef6a2d0d273033c702eb391b618369fe5814b4fdfc2a0"
     },
     {
       "path": "modernist.css",
@@ -50,13 +50,13 @@
     },
     {
       "path": "i18n/en.js",
-      "url": "https://raw.githubusercontent.com/FevziEL/buildo-content-updates/5b7d5a9e281c37e7c6de0ce6f2ef9266c16eada4/i18n/en.js",
-      "sha256": "aceedcbef43c5e875fa17bf53fdeadd2ae14af9c75a49b889ab743249fd2cb0e"
+      "url": "https://raw.githubusercontent.com/FevziEL/buildo-content-updates/6f26c5322f21d65191981474c45af51e06c1b5f8/i18n/en.js",
+      "sha256": "27d155b18803078652a465f7ae86b9e747468eb0325add4d4328ec902d1c4e4c"
     },
     {
       "path": "i18n/tr.js",
-      "url": "https://raw.githubusercontent.com/FevziEL/buildo-content-updates/5b7d5a9e281c37e7c6de0ce6f2ef9266c16eada4/i18n/tr.js",
-      "sha256": "4ac211dc42109510b098244ce26a43cbdede8a697116f4c74856ccd86f9ec0c6"
+      "url": "https://raw.githubusercontent.com/FevziEL/buildo-content-updates/6f26c5322f21d65191981474c45af51e06c1b5f8/i18n/tr.js",
+      "sha256": "154f5cd126f511f0b3bc59c29d1efba5564f87944c0ff0af319f635b2eae232f"
     },
     {
       "path": "i18n/core.js",

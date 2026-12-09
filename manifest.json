@@ -1,12 +1,12 @@
 {
-  "contentVersion": 24,
+  "contentVersion": 25,
   "minAppVersionCode": 20,
-  "notes": "v0.15.1: Türkçe çeviri iyileştirmesi (sözlük 3.527 kelime, kalıp ipuçları, cümle çevirisi), arayüz Türkçeleştirmesi ve okunuş düzeltmeleri.",
+  "notes": "v0.15.2: ilerleme istatistikleri düzeltildi (cümle/dakika şişmesi), yeni kurulumda bildirim rozeti, alıştırma adları tutarlı.",
   "files": [
     {
       "path": "app.js",
-      "url": "https://raw.githubusercontent.com/FevziEL/buildo-content-updates/6f26c5322f21d65191981474c45af51e06c1b5f8/app.js",
-      "sha256": "cbfeae0e29ada1747b8017c15e72089b49af137889ba3114782e390952c53e5b"
+      "url": "https://raw.githubusercontent.com/FevziEL/buildo-content-updates/0b3f433b947caad63aadd56070826322ebe37e9b/app.js",
+      "sha256": "8405bae91507977544b5dd5d2fd310852df5f2047fb09af74b99144ad746abd5"
     },
     {
       "path": "dict_en_tr.js",
@@ -50,13 +50,13 @@
     },
     {
       "path": "i18n/en.js",
-      "url": "https://raw.githubusercontent.com/FevziEL/buildo-content-updates/6f26c5322f21d65191981474c45af51e06c1b5f8/i18n/en.js",
-      "sha256": "27d155b18803078652a465f7ae86b9e747468eb0325add4d4328ec902d1c4e4c"
+      "url": "https://raw.githubusercontent.com/FevziEL/buildo-content-updates/0b3f433b947caad63aadd56070826322ebe37e9b/i18n/en.js",
+      "sha256": "7d84d5f7df7af15f25bd332b057a51914283b151891a14c64398e740c9fab149"
     },
     {
       "path": "i18n/tr.js",
-      "url": "https://raw.githubusercontent.com/FevziEL/buildo-content-updates/6f26c5322f21d65191981474c45af51e06c1b5f8/i18n/tr.js",
-      "sha256": "154f5cd126f511f0b3bc59c29d1efba5564f87944c0ff0af319f635b2eae232f"
+      "url": "https://raw.githubusercontent.com/FevziEL/buildo-content-updates/0b3f433b947caad63aadd56070826322ebe37e9b/i18n/tr.js",
+      "sha256": "55e0f91d1aff23955a94365588872011a7183295f143c9e7bab0cca373945567"
     },
     {
       "path": "i18n/core.js",
